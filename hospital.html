@@ -101,11 +101,47 @@
             justify-content: center;
         }
     </style>
+
+    <style>
+      /* 휴대폰 가로폭에 태블릿 UI를 정확히 맞추는 공통 코드 */
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        background: #e2e8f0;
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family: sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      .tablet-scale-stage {
+        position: relative;
+        width: 100vw;
+        height: 150vw; /* 720:1080 비율 유지 */
+        max-width: 100vw;
+        overflow: hidden;
+        background: #e2e8f0;
+      }
+
+      .tablet-scale-frame {
+        position: absolute !important;
+        top: 0;
+        left: 0;
+        width: 720px;
+        height: 1080px;
+        transform-origin: top left;
+      }
+    </style>
+
 </head>
-<body class="bg-slate-200 flex justify-center items-center min-h-screen font-sans select-none overflow-auto p-6">
+<body>
+  <div class="tablet-scale-stage">
 
     <!-- 키오스크 기기 프레임 -->
-    <div class="relative w-[720px] h-[1080px] bg-white rounded-[36px] shadow-2xl border-[14px] border-slate-800 flex flex-col justify-between overflow-hidden">
+    <div class="tablet-scale-frame relative w-[720px] h-[1080px] bg-white rounded-[36px] shadow-2xl border-[14px] border-slate-800 flex flex-col justify-between overflow-hidden">
         
         <!-- 상단 스피커 & 센서 영역 디테일 -->
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-slate-800 rounded-b-3xl z-50 flex items-center justify-center gap-3">
@@ -1117,5 +1153,30 @@
             alert(message);
         }
     </script>
+  </div>
+
+  <script>
+    function fitTabletToPhoneWidth() {
+      const stage = document.querySelector('.tablet-scale-stage');
+      const frame = document.querySelector('.tablet-scale-frame');
+
+      if (!stage || !frame) return;
+
+      const designWidth = 720;
+      const designHeight = 1080;
+      const scale = window.innerWidth / designWidth;
+
+      frame.style.transform = `scale(${scale})`;
+      stage.style.height = `${designHeight * scale}px`;
+      stage.style.minHeight = `${designHeight * scale}px`;
+    }
+
+    window.addEventListener('load', fitTabletToPhoneWidth);
+    window.addEventListener('resize', fitTabletToPhoneWidth);
+    window.addEventListener('orientationchange', fitTabletToPhoneWidth);
+
+    fitTabletToPhoneWidth();
+  </script>
+
 </body>
 </html>
